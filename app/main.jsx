@@ -1,75 +1,114 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import './fluid/motion-theme.css';
+import { SoundProvider, useSound } from 'echo-ui-core/sound';
+import { HardwareButton } from './components/echo/hardware-button';
+import { Segmented } from './components/echo/segmented';
+import { Switch } from './components/echo/switch';
+import { Panel } from './components/echo/panel';
+import { Badge } from './components/echo/badge';
+import { StatusDot } from './components/echo/status-dot';
+import { EngravedPlate } from './components/echo/engraved-plate';
+import { LcdChip } from './components/echo/lcd-chip';
+import { useRepositories } from './useRepositories';
+import './components/echo/echo-theme.css';
 import './styles.css';
 
-const pieces = [
-  ['Pet', '会回应指针的小小陪伴', lazy(() => import('./fluid/registry/pet/demo.tsx')), 'Play'],
-  ['Bot', '轻量的状态型助手', lazy(() => import('./fluid/registry/bot/demo.tsx')), 'Play'],
-  ['Mascot', '给界面一点性格', lazy(() => import('./fluid/registry/mascot/demo.tsx')), 'Play'],
-  ['Morph Island', '让浮层在状态间变形', lazy(() => import('./fluid/registry/morph-island/demo.tsx')), 'Morph'],
-  ['Word Cycle', '词句轮换的细微节奏', lazy(() => import('./fluid/registry/word-cycle/demo.tsx')), 'Type'],
-  ['Text Reveal', '逐行展开的文字', lazy(() => import('./fluid/registry/text-reveal/demo.tsx')), 'Type'],
-  ['Logo Wipe', '品牌标记的擦拭转场', lazy(() => import('./fluid/registry/logo-wipe/demo.tsx')), 'Type'],
-  ['Island Toast', '状态提示轻轻浮起', lazy(() => import('./fluid/registry/island-toast/demo.tsx')), 'Feedback'],
-  ['Splash Choice', '有触感的选项选择', lazy(() => import('./fluid/registry/splash-choice/demo.tsx')), 'Play'],
-  ['Splash Shapes', '碰撞后扩散的图形', lazy(() => import('./fluid/registry/splash-shapes/demo.tsx')), 'Play'],
-  ['Splash Dots', '点阵的回应与散开', lazy(() => import('./fluid/registry/splash-dots/demo.tsx')), 'Play'],
-  ['Rank List', '带动势的排序列表', lazy(() => import('./fluid/registry/rank-list/demo.tsx')), 'Data'],
-  ['Dashboard', '紧凑的状态总览', lazy(() => import('./fluid/registry/dashboard/demo.tsx')), 'Data'],
-  ['Line Dots', '用点线表达进度', lazy(() => import('./fluid/registry/line-dots/demo.tsx')), 'Data'],
-  ['Dot Grid', '可变化的点阵背景', lazy(() => import('./fluid/registry/dot-grid/demo.tsx')), 'Data'],
-  ['Spring Calendar', '弹性日历与日期选择', lazy(() => import('./fluid/registry/spring-calendar/demo.tsx')), 'Controls'],
-];
-const navItems = [['home', 'Home', '01'], ['folio', 'Folio', '02'], ['index', 'Index', '03'], ['contact', 'Contact', '04']];
-const CACHE_KEY = 'flulwh.index.v2';
-const CACHE_TTL = 10 * 60 * 1000;
-const LANG_COLORS = { JavaScript: '#f1e05a', TypeScript: '#73a9e8', Python: '#82a9d9', Kotlin: '#b59aff', Rust: '#d8bca0', CSS: '#829ce5', HTML: '#df9f91', Shell: '#9bc486', C: '#8c9aac', Go: '#79d7df', Dart: '#80d2d8' };
-const normalizeRepo = (raw) => raw && typeof raw.name === 'string' ? { name: raw.name, description: raw.description || '', url: `https://github.com/flulwh/${encodeURIComponent(raw.name)}`, stars: Number(raw.stargazers_count) || 0, language: raw.language || '', pushedAt: raw.pushed_at || raw.updated_at || '' } : null;
-const clockText = () => new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
-const dateText = (value) => { const date = new Date(value || 0); return !value || Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('zh-CN', { month: 'short', day: 'numeric' }).format(date); };
-const stampText = (value) => { const date = new Date(value || 0); return !value || Number.isNaN(date.getTime()) ? '等待首次同步' : new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' }).format(date); };
-function readCache() { try { const value = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return value && Array.isArray(value.repos) ? value : null; } catch { return null; } }
+const EMAIL = 'weakboy100121@outlook.com';
+const NAV = [['home', '首页'], ['folio', 'Folio'], ['index', '开源档案'], ['contact', '联系']];
+const clockText = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+const dateText = (value) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date); };
+const syncText = { live: '已从 GitHub 同步', cache: '正在显示本地缓存', snapshot: '正在显示离线快照', loading: '正在连接 GitHub', error: '暂时无法读取项目，请稍后刷新' };
 
-function Scene({ menuOpen, entered }) {
-  const canvasRef = useRef(null); const worldRef = useRef(null);
-  useEffect(() => { let active = true; if (!canvasRef.current) return undefined; import('../scene.js').then(({ mountWorld }) => mountWorld(canvasRef.current, {})).then((world) => { if (!active) { world?.destroy?.(); return; } worldRef.current = world; world?.setEntered?.(entered); world?.setMenuOpen?.(menuOpen); if (world?.fallback) canvasRef.current?.closest('.world-shell')?.classList.add('no-webgl'); }).catch(() => canvasRef.current?.closest('.world-shell')?.classList.add('no-webgl')); return () => { active = false; worldRef.current?.destroy?.(); }; }, []);
-  useEffect(() => { worldRef.current?.setEntered?.(entered); }, [entered]);
-  useEffect(() => { worldRef.current?.setMenuOpen?.(menuOpen); }, [menuOpen]);
-  return <div className='world-shell'><canvas ref={canvasRef} aria-label='可漫游的低多边形夜色世界' /><div className='world-fallback' aria-hidden='true'><i /><b /><span /></div><div className='world-grain' /></div>;
-}
-
-function DemoCard({ item, index }) {
-  const [name, note, Demo, family] = item; const [open, setOpen] = useState(false);
-  return <article className={`demo-card ${open ? 'is-open' : ''}`}><div className='demo-card__head'><span>{String(index + 1).padStart(2, '0')}</span><span>{family}</span></div><h3>{name}</h3><p>{note}</p><div className='demo-card__stage'>{open ? <Suspense fallback={<span className='demo-loading'>载入交互…</span>}><Demo /></Suspense> : <span className='demo-signal' aria-hidden='true'><i /><i /><i /><i /></span>}</div><button type='button' aria-expanded={open} onClick={() => setOpen((value) => !value)}>{open ? '收起实验' : '试试交互'}<span>{open ? '−' : '+'}</span></button></article>;
+function Icon({ name = 'arrow', ...props }) {
+  const paths = { arrow: <path d='M5 12h14m-5-5 5 5-5 5' />, external: <><path d='M7 17 17 7M7 7h10v10' /></>, down: <path d='M12 4v16m-6-6 6 6 6-6' />, search: <><circle cx='10.5' cy='10.5' r='6.5' /><path d='m16 16 4 4' /></>, refresh: <><path d='M20 7v5h-5M4 17v-5h5' /><path d='M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1' /></>, copy: <><rect x='8' y='8' width='12' height='13' rx='2' /><path d='M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3' /></>, check: <path d='m5 12 4 4L19 6' />, menu: <path d='M4 7h16M4 17h16' />, close: <path d='m6 6 12 12M6 18 18 6' />, mail: <><rect x='3' y='5' width='18' height='14' rx='3' /><path d='m3 7 9 6 9-6' /></>, star: <path d='m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z' />, branch: <><circle cx='6' cy='5' r='2' /><circle cx='6' cy='19' r='2' /><circle cx='18' cy='5' r='2' /><path d='M6 7v10M18 7a8 8 0 0 1-8 8H6' /></>, book: <><path d='M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4z' /><path d='M20 4h-4a3 3 0 0 0-3 3m0 14a4 4 0 0 1 4-3h3V4' /></>, sound: <><path d='m11 4-5 4H3v8h3l5 4ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14' /></> };
+  return <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' {...props}>{paths[name] || paths.arrow}</svg>;
 }
 
 function App() {
-  const [clock, setClock] = useState(clockText); const [menuOpen, setMenuOpen] = useState(false); const [entered, setEntered] = useState(false);
-  const [repos, setRepos] = useState([]); const [syncedAt, setSyncedAt] = useState(''); const [loading, setLoading] = useState(false); const [query, setQuery] = useState('');
-  const [active, setActive] = useState('home'); const [category, setCategory] = useState('All'); const navRefs = useRef([]); const loadingRef = useRef(false); const lastRefresh = useRef(0);
-  const categories = ['All', ...new Set(pieces.map((item) => item[3]))];
-  const shownPieces = useMemo(() => category === 'All' ? pieces : pieces.filter((item) => item[3] === category), [category]);
-  const shownRepos = useMemo(() => repos.filter((repo) => `${repo.name} ${repo.description} ${repo.language}`.toLowerCase().includes(query.toLowerCase())), [repos, query]);
-  const refreshRepos = async () => {
-    if (loadingRef.current) return; loadingRef.current = true; setLoading(true);
-    try { const response = await fetch('https://api.github.com/users/flulwh/repos?per_page=100&sort=pushed', { headers: { Accept: 'application/vnd.github+json' } }); if (!response.ok) throw new Error('GitHub API unavailable'); const data = await response.json(); if (!Array.isArray(data)) throw new Error('Unexpected repository data'); const next = data.map(normalizeRepo).filter((repo) => repo && repo.name !== 'flulwh.github.io').sort((a, b) => new Date(b.pushedAt).getTime() - new Date(a.pushedAt).getTime()); const stamp = new Date().toISOString(); setRepos(next); setSyncedAt(stamp); try { localStorage.setItem(CACHE_KEY, JSON.stringify({ repos: next, syncedAt: stamp })); } catch {} lastRefresh.current = Date.now();
-    } catch { if (!repos.length) { try { const response = await fetch('/data/repos.json', { cache: 'no-cache' }); const data = await response.json(); const list = Array.isArray(data) ? data : data.repos || []; setRepos(list.map(normalizeRepo).filter((repo) => repo && repo.name !== 'flulwh.github.io')); setSyncedAt(data.syncedAt || data.synced_at || ''); } catch { setRepos([]); } } }
-    finally { loadingRef.current = false; setLoading(false); }
+  const { muted, setMuted } = useSound();
+  const { repos, syncedAt, source, loading, refresh } = useRepositories();
+  const [clock, setClock] = useState(clockText);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const [filter, setFilter] = useState(0);
+  const [query, setQuery] = useState('');
+  const [includeForks, setIncludeForks] = useState(true);
+  const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false);
+  const menuButton = useRef(null); const menuRef = useRef(null); const copyTimer = useRef(null);
+  const filtered = useMemo(() => repos.filter((repo) => (includeForks || !repo.fork) && (filter !== 1 || !repo.fork) && (filter !== 2 || repo.fork) && `${repo.name} ${repo.description} ${repo.language}`.toLowerCase().includes(query.trim().toLowerCase())), [repos, filter, query, includeForks]);
+  const originalCount = repos.filter((repo) => !repo.fork).length;
+
+  useEffect(() => { const timer = setInterval(() => { if (!document.hidden) setClock(clockText()); }, 20000); return () => { clearInterval(timer); clearTimeout(copyTimer.current); }; }, []);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => { for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id); }, { rootMargin: '-15% 0px -65% 0px' });
+    NAV.forEach(([id]) => { const node = document.getElementById(id); if (node) observer.observe(node); });
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const keydown = (event) => {
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key.toLowerCase() === 'm') { event.preventDefault(); setMenuOpen((old) => !old); }
+      if (menuOpen && event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus(); }
+      if (menuOpen && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault(); const links = [...menuRef.current.querySelectorAll('a')]; const current = links.indexOf(document.activeElement); links[(current + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length]?.focus();
+      }
+    };
+    document.addEventListener('keydown', keydown); return () => document.removeEventListener('keydown', keydown);
+  }, [menuOpen]);
+  useEffect(() => { if (menuOpen) menuRef.current?.querySelector('a')?.focus(); }, [menuOpen]);
+  const closeMenu = (id) => { setMenuOpen(false); setActive(id); requestAnimationFrame(() => { const target = document.getElementById(id); target?.focus({ preventScroll: true }); }); };
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setMessage('邮箱地址已复制。'); clearTimeout(copyTimer.current); copyTimer.current = setTimeout(() => setCopied(false), 3000); }
+    catch { setMessage(`未能访问剪贴板，请选择并复制下方邮箱：${EMAIL}`); }
   };
-  useEffect(() => { const cached = readCache(); if (cached?.repos?.length && Date.now() - new Date(cached.syncedAt || 0).getTime() < CACHE_TTL) { setRepos(cached.repos.map(normalizeRepo).filter((repo) => repo && repo.name !== 'flulwh.github.io')); setSyncedAt(cached.syncedAt || ''); lastRefresh.current = Date.now(); } else { refreshRepos(); } const timer = window.setInterval(() => { setClock(clockText()); if (!document.hidden && Date.now() - lastRefresh.current > CACHE_TTL) refreshRepos(); }, 20000); return () => window.clearInterval(timer); }, []);
-  useEffect(() => { if (!menuOpen) return undefined; const onKey = (event) => { if (event.key === 'Escape') { event.preventDefault(); setMenuOpen(false); } if (event.key.startsWith('Arrow')) { event.preventDefault(); const dir = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1; const index = navRefs.current.indexOf(document.activeElement); const next = index < 0 ? (dir > 0 ? 0 : navItems.length - 1) : (index + dir + navItems.length) % navItems.length; navRefs.current[next]?.focus(); } }; document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey); }, [menuOpen]);
-  useEffect(() => { const onKey = (event) => { const target = event.target; if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return; if (event.key.toLowerCase() === 'm') setMenuOpen((value) => !value); }; document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey); }, []);
-  const goTo = (id) => { setActive(id); setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
-  return <><a className='skip-link' href='#main'>跳到主要内容</a><Scene menuOpen={menuOpen} entered={entered} />
-    <header className='topbar'><a href='#home' className='brand'><span>f</span><b>flulwh<small>PERSONAL INDEX</small></b></a><div className='clock'><i />SHANGHAI <b>{clock}</b></div><button className={`menu-button ${menuOpen ? 'is-open' : ''}`} type='button' aria-label={menuOpen ? '关闭菜单' : '打开菜单'} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /></button></header>
-    <aside className={`menu-panel ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen}><div className='menu-panel__top'><span>THE INDEX / NAVIGATION</span><span>SHANGHAI · {clock}</span></div><nav aria-label='页面导航'>{navItems.map(([id, label, number], index) => <button key={id} ref={(node) => { navRefs.current[index] = node; }} type='button' className={active === id ? 'is-active' : ''} onClick={() => goTo(id)}><small>{number}</small><span>{label}</span><b>↗</b></button>)}</nav><div className='menu-panel__bottom'><span>DRAG / LOOK AROUND</span><span>WHEEL / CHANGE DISTANCE</span><span>ESC / CLOSE</span></div></aside>
-    <main id='main'><section className='hero' id='home'><div className='hero__veil' /><div className='hero__content'><p className='eyebrow'><i /> INDEPENDENT BUILDER <span>SHANGHAI / 2026</span></p><h1>A quiet orbit<br /><em>for small ideas.</em></h1><p className='hero__lead'>你好，我是 flulwh。<br />做阅读器、做工具，也做一些让数字生活更自在的小东西。</p><div className='hero__actions'><button className='primary-action' type='button' onClick={() => { setEntered(true); goTo('folio'); }}>探索 Folio <span>↗</span></button><button className='text-action' type='button' onClick={() => { setEntered(true); goTo('index'); }}>查看项目索引 <span>↓</span></button></div></div><div className='hero__meta'><span>LOW-POLY WORLD / 01</span><span>拖动环顾 · 滚轮远近 · 按 M 打开索引</span></div><div className='hero__scroll'><span>SCROLL TO EXPLORE</span><i /></div></section>
-    <section className='folio-section section' id='folio'><div className='section-head'><p className='eyebrow dark'><i /> SELECTED WORK / 01</p><span className='section-index'>01 — 04</span></div><div className='folio-grid'><div className='folio-copy'><p className='hand-note'>Designed for the long read.</p><h2>Folio<span>，让书与记录<br />都留在你这里。</span></h2><p className='section-copy'>一套本地优先的双端阅读器。Windows 与 Android 都能独立使用；在同一个 Wi-Fi 里，书架、进度与阅读痕迹直接交换。</p><div className='folio-tags'><span>LOCAL FIRST</span><span>WINDOWS + ANDROID</span><span>OPEN SOURCE</span></div><div className='folio-links'><a className='primary-action primary-action--dark' href='https://flulwh.github.io/folio/'>访问 Folio 官网 <span>↗</span></a><a href='https://github.com/flulwh/folio' target='_blank' rel='noreferrer'>GitHub 仓库 ↗</a></div></div><a className='folio-image' href='https://flulwh.github.io/folio/' aria-label='访问 Folio 官网'><img src='/assets/folio-shelf.png' alt='Folio 桌面阅读器的本地书架' width='1583' height='922' loading='lazy' /><span className='folio-image__cap'><b>FOLIO / DESKTOP</b><span>THE PERSONAL LIBRARY</span></span><span className='folio-image__arrow'>↗</span></a></div><div className='folio-strip'><span>01 / LOCAL DATA</span><span>02 / NO ACCOUNT</span><span>03 / LAN SYNC</span><span>04 / OPEN SOURCE</span></div></section>
-    <section className='principles-section'><div className='principles-grid'><p className='eyebrow'><i /> SMALL THINGS, DONE WITH CARE</p><h2>工具应该<br /><em>把空间还给人。</em></h2><div className='principle-cards'><article><span>01</span><b>Quiet by default</b><p>减少打断，让内容和正在做的事留在前面。</p></article><article><span>02</span><b>Own your data</b><p>能离线就离线；可以带走的东西，不必寄存在云上。</p></article><article><span>03</span><b>Built to stay</b><p>小而清楚的功能，持续打磨，而不是追逐一阵热度。</p></article></div></div></section>
-    <section className='index-section section' id='index'><div className='section-head'><div><p className='eyebrow dark'><i /> OPEN PROJECTS / 02</p><h2>Project index<span>一份持续更新的开源档案。</span></h2></div><span className='section-index'>{String(repos.length).padStart(2, '0')} REPOSITORIES</span></div><div className='repo-toolbar'><label className='repo-search'><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder='搜索项目 / 技术' aria-label='搜索仓库' /></label><span className='repo-sync'>最近同步 <b>{stampText(syncedAt)}</b></span><button type='button' className='refresh-button' disabled={loading} onClick={refreshRepos}>{loading ? '正在同步…' : '刷新 GitHub'} <span>↻</span></button></div><div className='repo-table' aria-live='polite' aria-busy={loading}><div className='repo-table__head'><span>NO.</span><span>PROJECT</span><span>DESCRIPTION</span><span>LANGUAGE</span><span>UPDATED</span><span /></div>{shownRepos.map((repo, index) => <a className='repo-row' href={repo.url} target='_blank' rel='noreferrer' key={repo.name}><span className='repo-row__no'>{String(index + 1).padStart(2, '0')}</span><b>{repo.name}</b><span className='repo-row__description'>{repo.description || '—'}</span><span className='repo-row__language'><i style={{ '--lang': LANG_COLORS[repo.language] || '#8fa1b8' }} />{repo.language || 'Other'}</span><span className='repo-row__date'>{dateText(repo.pushedAt)}</span><span className='repo-row__arrow'>↗</span></a>)}{!shownRepos.length && <p className='repo-empty'>{loading ? '正在读取公开仓库…' : '没有找到匹配的项目。'}</p>}</div><a className='all-repos' href='https://github.com/flulwh?tab=repositories' target='_blank' rel='noreferrer'>在 GitHub 查看全部项目 <span>↗</span></a></section>
-    <section className='motion-section'><div className='section motion-wrap'><div className='section-head'><div><p className='eyebrow dark'><i /> INTERACTION MATERIALS / 03</p><h2>A little motion,<br /><em>a little meaning.</em><span>从 Fluid UI 取来的 16 个真实交互实验。按需载入，点开即可试。</span></h2></div><a className='fluid-source' href='https://fluidui.willradoux.com/' target='_blank' rel='noreferrer'>FLUID UI / MIT ↗</a></div><div className='category-row' role='group' aria-label='筛选实验类别'>{categories.map((name) => <button key={name} className={category === name ? 'is-active' : ''} aria-pressed={category === name} onClick={() => setCategory(name)} type='button'>{name}</button>)}</div><div className='demo-grid'>{shownPieces.map((item) => <DemoCard key={item[0]} item={item} index={pieces.indexOf(item)} />)}</div><p className='fluid-credit'>MOTION PRIMITIVES BY FLUID UI · COMPONENT SOURCE INCLUDED · MIT LICENSE</p></div></section>
-    <section className='contact-section section' id='contact'><div className='contact-panel'><div><p className='eyebrow'><i /> OPEN CHANNEL / 04</p><h2>有事，<br /><em>写封信吧。</em></h2><p>关于阅读、开源项目，或者一件值得慢慢做的事。</p></div><div className='contact-actions'><a href='mailto:weakboy100121@outlook.com'>weakboy100121@outlook.com <span>↗</span></a><a href='https://github.com/flulwh' target='_blank' rel='noreferrer'>GitHub / flulwh <span>↗</span></a><a href='https://wpa.qq.com/msgrd?v=3&amp;uin=3586212613&amp;site=qq&amp;menu=yes' target='_blank' rel='noreferrer'>QQ / 3586212613 <span>↗</span></a></div></div></section></main>
-    <footer className='footer'><a className='brand brand--footer' href='#home'><span>f</span><b>flulwh<small>PERSONAL INDEX</small></b></a><span>© {new Date().getFullYear()} · BUILT WITH CARE IN SHANGHAI</span><a href='https://flulwh.github.io/folio/'>FOLIO ↗</a></footer></>;
+
+  return <>
+    <a className='skip-link' href='#main'>跳到主要内容</a>
+    <header className='site-header page-width'>
+      <a className='wordmark' href='#home' aria-label='flulwh 首页'><span className='monogram'>f.</span><span>flulwh<small>INDEPENDENT BUILDER</small></span></a>
+      <nav className='desktop-nav' aria-label='主导航'>{NAV.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined}>{label}</a>)}</nav>
+      <div className='header-actions'><a className='github-link' href='https://github.com/flulwh' target='_blank' rel='noreferrer'>GitHub <Icon name='external' /></a><HardwareButton ref={menuButton} iconOnly icon={<Icon name={menuOpen ? 'close' : 'menu'} />} aria-label={menuOpen ? '关闭导航' : '打开导航'} aria-expanded={menuOpen} aria-controls='mobile-menu' onClick={() => setMenuOpen((old) => !old)} /></div>
+      <nav id='mobile-menu' ref={menuRef} className='mobile-menu' aria-label='快捷导航' hidden={!menuOpen}>{NAV.map(([id, label], index) => <a key={id} href={`#${id}`} onClick={() => closeMenu(id)}><small>0{index + 1}</small>{label}<Icon name='external' /></a>)}<span>M 打开 · ↑ ↓ 选择 · Esc 关闭</span></nav>
+    </header>
+    <main id='main' className='page-width'>
+      <section id='home' tabIndex={-1} className='hero-section' aria-labelledby='intro-title'>
+        <div className='hero-topline'><span className='status-label'><StatusDot decorative /> 持续构建，认真打磨。</span><span className='location'>SHANGHAI, CN <span className='clock-value'>{clock}</span> <span className='utc'>UTC+8</span></span></div>
+        <div className='intro-grid'>
+          <div className='intro-copy'><p className='eyebrow'>PERSONAL SPACE / NO. 001</p><h1 id='intro-title'>Small tools.<br />Made with <em>care.</em></h1><p className='intro-description'>你好，我是 <strong>flulwh</strong>。<br />把日常里的小想法，做成好用、耐用的工具。<br className='desktop-break' />关注阅读体验、本地优先，以及恰到好处的细节。</p><div className='hero-actions'><HardwareButton variant='primary' href='#folio' trailingIcon={<Icon name='down' />}>看看我的作品</HardwareButton><HardwareButton variant='ghost' href='#contact' trailingIcon={<Icon name='external' />}>打个招呼</HardwareButton></div><div className='intro-footnote'><span>DESIGN MINDED.</span><span>OPEN SOURCE AT HEART.</span></div></div>
+          <div className='desk'>
+            <div className='desk-heading'><span>ON MY DESK</span><span>01 / NOW</span></div>
+            <Panel className='current-project'><div className='project-top'><span className='folio-symbol'><Icon name='book' /></span><Badge variant='outline'>持续开发中</Badge></div><div className='desk-title'><h2>Folio</h2><p>A quieter place to read.</p></div><Panel variant='screen' className='reading-screen'><span className='reading-label'>THE READING ROOM</span><p>把世界调低一点，<br />把故事放近一点。</p><span className='reading-line' /><span className='reading-meta'>LOCAL FIRST · ALWAYS YOURS</span></Panel><div className='desk-project-footer'><span>WINDOWS + ANDROID</span><a href='#folio' aria-label='了解 Folio 阅读器'><Icon name='external' /></a></div></Panel>
+            <div className='desk-bottom'><EngravedPlate>BUILT SLOWLY. BUILT TO STAY.</EngravedPlate><span className='desk-screw' aria-hidden='true'>+</span></div>
+          </div>
+        </div>
+        <div className='hero-bottom'><span>独立开发 / 阅读与工具 / 开放分享</span><a href='#folio'>向下探索 <Icon name='down' /></a></div>
+      </section>
+
+      <section id='folio' tabIndex={-1} className='work-section section-block' aria-labelledby='work-title'>
+        <div className='section-heading'><div><p className='eyebrow'>01 / SELECTED WORK</p><h2 id='work-title'>为长久的阅读而做。</h2></div><span className='section-note'>ONE PROJECT, MANY DETAILS.</span></div>
+        <Panel className='featured-project'>
+          <div className='featured-copy'><div className='featured-heading'><span className='folio-symbol'><Icon name='book' /></span><span>Folio<small>你的书，始终在你这里。</small></span></div><p>一套本地优先的双端阅读器。书架、阅读进度与笔记留在自己的设备，同一 Wi-Fi 下直接同步。</p><div className='project-tags'><Badge>Windows</Badge><Badge>Android</Badge><Badge variant='outline'>开源 · 无需账号</Badge></div><div className='featured-actions'><HardwareButton href='https://flulwh.github.io/folio/' trailingIcon={<Icon name='external' />}>探索 Folio</HardwareButton><a className='understated-link' href='https://github.com/flulwh/folio' target='_blank' rel='noreferrer'>查看源码 <Icon name='external' /></a></div></div>
+          <a className='project-preview' href='https://flulwh.github.io/folio/' aria-label='查看 Folio 官网与下载'><div className='window-bar'><span className='window-mark'><i /><i /><i /></span><span>FOLIO / YOUR PERSONAL LIBRARY</span><Icon name='external' /></div><img src='/assets/folio-shelf.png' alt='Folio 桌面端书架界面，按封面展示本地书籍' width='1583' height='922' loading='lazy' decoding='async' /></a>
+        </Panel>
+        <div className='principles'><article><span>01</span><div><h3>安静，但有回应。</h3><p>减少打断，在需要的时候给出清楚的反馈。</p></div></article><article><span>02</span><div><h3>数据，属于自己。</h3><p>离线可用，可以带走，不必先把生活交给云端。</p></div></article><article><span>03</span><div><h3>小事，值得认真。</h3><p>从一个真实的需求出发，把细节慢慢做好。</p></div></article></div>
+      </section>
+
+      <section id='index' tabIndex={-1} className='archive-section section-block' aria-labelledby='archive-title'>
+        <div className='section-heading'><div><p className='eyebrow'>02 / OPEN SOURCE ARCHIVE</p><h2 id='archive-title'>正在做的，做过的。</h2></div><LcdChip label='PUBLIC REPOS' value={String(repos.length).padStart(2, '0')} glow={false} /></div>
+        <div className='archive-intro'><p>一份持续更新的项目目录，从阅读器到日常工具。</p><a className='understated-link' href='https://github.com/flulwh?tab=repositories' target='_blank' rel='noreferrer'>全部仓库 <Icon name='external' /></a></div>
+        <div className='archive-toolbar'><Segmented aria-label='项目类型' options={['全部', '原创', 'Fork']} value={filter} onValueChange={(value) => { setFilter(value); if (value === 2) setIncludeForks(true); }} /><label className='search-box'><Icon name='search' /><span className='sr-only'>搜索项目或技术</span><input type='search' value={query} onChange={(event) => setQuery(event.target.value)} placeholder='搜索项目或技术…' /></label></div>
+        <div className='repository-list' aria-busy={loading}><div className='list-heading' aria-hidden='true'><span>PROJECT / 项目</span><span>LANGUAGE</span><span>LAST UPDATED</span><span /></div>{filtered.map((repo, index) => <a className='repository-row' href={repo.url} target='_blank' rel='noreferrer' key={repo.name}><div className='repo-name'><span className='repo-number'>{String(index + 1).padStart(2, '0')}</span><div><h3>{repo.name}{repo.fork && <span className='fork-label'><Icon name='branch' /> Fork</span>}</h3><p>{repo.description || '在 GitHub 了解这个项目。'}</p></div></div><span className='repo-language'>{repo.language}</span><time dateTime={repo.pushedAt || undefined}>{dateText(repo.pushedAt)}</time><Icon name='external' /></a>)}{!filtered.length && <div className='empty-state'><Icon name='search' /><h3>{loading ? '正在读取项目…' : '这里暂时没有匹配的项目。'}</h3><p>{source === 'error' ? 'GitHub 和离线快照暂时不可用，可以再次刷新。' : '试试其他关键词，或切换项目类型。'}</p>{query && <HardwareButton onClick={() => setQuery('')}>清空搜索</HardwareButton>}</div>}</div>
+        <div className='archive-footer'><p className='sync-status' role='status'><StatusDot on={source === 'live'} decorative />{loading ? '正在同步公开仓库…' : syncText[source]}{syncedAt && <span> · {dateText(syncedAt)}</span>}</p><HardwareButton loading={loading} onClick={refresh} icon={<Icon name='refresh' />}>刷新项目</HardwareButton></div>
+      </section>
+
+      <section className='about-section section-block' aria-labelledby='about-title'><div className='about-copy'><p className='eyebrow'>A NOTE FROM THE WORKBENCH</p><h2 id='about-title'>保持好奇。<br /><span>把日子里的小问题，<br />变成值得留下的东西。</span></h2><p>我喜欢清晰的界面，也喜欢打开就能用的工具。在这里记录一些正在发生的尝试，分享源码，慢慢迭代。</p><div className='about-signature'>flulwh<span>独立开发者 / 持续学习中</span></div></div><Panel className='preferences-panel'><div className='preferences-title'><Icon name='sound' /><span>让这里，顺手一点。</span></div><div className='preference-row'><div><span id='sound-label'>交互音效</span><p>按下按钮时，一点轻轻的回应。</p></div><Switch aria-labelledby='sound-label' checked={!muted} onCheckedChange={(enabled) => setMuted(!enabled)} /></div><div className='preference-row'><div><span id='fork-label'>显示 Fork 项目</span><p>也看看我关注和参与的开源项目。</p></div><Switch aria-labelledby='fork-label' checked={includeForks} onCheckedChange={(enabled) => { setIncludeForks(enabled); if (!enabled && filter === 2) setFilter(0); }} /></div><div className='preferences-meta'><LcdChip label='ORIGINAL' value={String(originalCount).padStart(2, '0')} glow={false} /><span>声音默认关闭<br />随时按你的习惯来。</span></div></Panel></section>
+
+      <section id='contact' tabIndex={-1} className='contact-section section-block' aria-labelledby='contact-title'><div className='contact-topline'><p className='eyebrow'>03 / KEEP IN TOUCH</p><span className='status-label'><StatusDot decorative /> 欢迎交流</span></div><div className='contact-grid'><div><h2 id='contact-title'>好想法，<br />从一句 <em>Hello.</em> 开始。</h2><p>聊聊阅读、开源，或一件值得慢慢做的事。</p></div><div className='contact-details'><span className='contact-caption'>DROP ME A LINE</span><a className='email-address' href={`mailto:${EMAIL}`}>{EMAIL}</a><div className='contact-buttons'><HardwareButton href={`mailto:${EMAIL}`} icon={<Icon name='mail' />}>写封邮件</HardwareButton><HardwareButton onClick={copyEmail} icon={<Icon name={copied ? 'check' : 'copy'} />}>{copied ? '已复制' : '复制邮箱'}</HardwareButton></div><p className='copy-message' role='status'>{message}</p><div className='social-links'><a href='https://github.com/flulwh' target='_blank' rel='noreferrer'>GitHub <Icon name='external' /></a><a href='https://wpa.qq.com/msgrd?v=3&uin=3586212613&site=qq&menu=yes' target='_blank' rel='noreferrer'>QQ / 3586212613 <Icon name='external' /></a></div></div></div></section>
+    </main>
+    <footer className='site-footer page-width'><a className='footer-wordmark' href='#home'>flulwh<span>© {new Date().getFullYear()}</span></a><span>SMALL TOOLS. CONSIDERED DETAILS.</span><a href='https://echo-ui.com/' target='_blank' rel='noreferrer'>Crafted with Echo UI <Icon name='external' /></a></footer>
+  </>;
 }
-createRoot(document.getElementById('root')).render(<App />);
+
+createRoot(document.getElementById('root')).render(<SoundProvider defaultMuted haptics><App /></SoundProvider>);

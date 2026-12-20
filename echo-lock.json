@@ -1,0 +1,87 @@
+{
+  "lockVersion": 1,
+  "core": "",
+  "items": {
+    "badge": {
+      "version": "0.3.3",
+      "files": {
+        "badge/badge.css": "bc23342b2d1eaa892721efd3bd36fc2b5921be9b0d2f281e91f3a4fa0de9408a",
+        "badge/badge.tsx": "3a01c5df5c14af567a7cafdd750820a6779c3835fa93ddf5d764a240a97142d1",
+        "badge/index.ts": "b599792a5669da7849af01203796c896854df0061ab35a9d39b70898e0c8da0b"
+      }
+    },
+    "engraved-plate": {
+      "version": "0.3.3",
+      "files": {
+        "engraved-plate/engraved-plate.css": "b91c9b74fe6c6500a5f5ec13709b4924958ba0aaf82e7edd6320928b8ce4dfbd",
+        "engraved-plate/engraved-plate.tsx": "222950268c5496e4405d1db07b37202bc67fafeaceebc83d228d7157879f0ef2",
+        "engraved-plate/index.ts": "874caf43067b16f95bd1cba26d474fbb185a2156559cf276f396df5f17331582"
+      }
+    },
+    "hardware-button": {
+      "version": "0.3.3",
+      "files": {
+        "hardware-button/hardware-button.css": "fc259d8dc349e243df74c3764cf7e1e98a5ccb1680448329fcf0018bf319ac8a",
+        "hardware-button/hardware-button.tsx": "9f7e77aafdcdc8518149954640e0166201d3223acbd1bd19d44747e483b2b352",
+        "hardware-button/treatment.ts": "3005c570e7ef82517c3f7c7b362cfb93e219bc1e120638eaff3764eeaf941360",
+        "hardware-button/index.ts": "e4a7fc3afcad001f1bb7a58cbcb5cc5425558faa62ccad07bdab510e1d20121f"
+      }
+    },
+    "lcd-chip": {
+      "version": "0.3.3",
+      "files": {
+        "lcd-chip/lcd-chip.css": "f42cde45dbaf4e3e1f10eaf1379a31921e2f469f28152b9fc02f64a2de2722bf",
+        "lcd-chip/lcd-chip.tsx": "10014cf89384a260dbd39849898138e65ea20529f17abf869503684c533b9d77",
+        "lcd-chip/index.ts": "b3fa290d06a85722974045cd73f914ac5fd065c18bd3e4e27336347ceaf15f76"
+      }
+    },
+    "panel": {
+      "version": "0.3.3",
+      "files": {
+        "panel/panel.css": "823375de33adf2529e654c719bef32a9b894a976ee3e4e76ed25e21043602942",
+        "panel/panel.tsx": "368c5dc7c20fac26920d6e2801d6df1bd2ffa96aaad4d8b7770ccf31568f323a",
+        "panel/index.ts": "9af333bf54c87724a2c6b191683820fed9f6df789a2dbaba160d4de30386ecbe",
+        "panel/ripple-surface.ts": "400c442a6ec40dcbb5291d96ca4c25646af3cf69e70b2fb5f6fb5796105e5928"
+      }
+    },
+    "roll": {
+      "version": "0.3.0",
+      "files": {
+        "roll/drum.ts": "204138214cec4916c101caa783bc3362287109e73d326f4fcb2a0310b4c9d0c2",
+        "roll/roll.ts": "5502f8f6746b3be07fb2ef343bbe1f8216e8165c3a16fb34692b51377730291b",
+        "roll/index.ts": "338959c537daea6be942a10020daaeb3e680794d577c3ac02d41675c7256f301"
+      }
+    },
+    "segmented": {
+      "version": "0.3.3",
+      "files": {
+        "segmented/segmented.css": "50db5a43b0aca88eed0d03dbf895b618c6e7abc2a07256d2e8b8b9233b1fe66c",
+        "segmented/segmented.tsx": "0cf4dbf61a7331fee7c79a65ea35b8526c37f18aaabf95e7ca1d9bfe60665c5e",
+        "segmented/index.ts": "7aa5c4984d65ee82359f7e00847b9fdcf90d08415c3ab1919eb483086fc7d4f5"
+      }
+    },
+    "size": {
+      "version": "0.3.0",
+      "files": {
+        "size/size.tsx": "b91ba99b3d5346a6440fb08994ce548af5eb1049474dd046f7a98eac77bc61f2",
+        "size/index.ts": "577c971095c6f5521938df83775849144f09882a724394878be5a8aeff759ac3"
+      }
+    },
+    "status-dot": {
+      "version": "0.3.3",
+      "files": {
+        "status-dot/status-dot.css": "6c3b432bea4704145a5553af32c5cd67dd090ec08fb808990d78f506e1bb0583",
+        "status-dot/status-dot.tsx": "87b6bbc46a33f6bc918155422e0010a8720ccbd3149644224d14ca6f8f0d394f",
+        "status-dot/index.ts": "f5c68c0fd4f34fe2859d8eecab4e3358dce053c0517fd4df080036637ac7f2f1"
+      }
+    },
+    "switch": {
+      "version": "0.3.0",
+      "files": {
+        "switch/switch.css": "bdc8bf672862748e2fb20f4e2b31d03fe2a3dc59a47fb454f896af4503ba8cb4",
+        "switch/switch.tsx": "d591a1be0be2dbab33ec499856cbb714da3bfdfb1e8ea77e139bbc124a4a0490",
+        "switch/index.ts": "d5dfdf1dbff07b0baceaeb83c19e65731cfcb5fd03b815dda17029409e52cde0"
+      }
+    }
+  }
+}

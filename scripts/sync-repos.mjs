@@ -5,7 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const USER = process.env.GH_USER || "flulwh";
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../data/repos.json");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const OUTS = [resolve(ROOT, "data/repos.json"), resolve(ROOT, "public/data/repos.json")];
 const SELF_REPO = "flulwh.github.io";
 
 const headers = {
@@ -45,7 +46,8 @@ const repos = raw
 
 const payload = { syncedAt: new Date().toISOString(), repos };
 
-await mkdir(dirname(OUT), { recursive: true });
-await writeFile(OUT, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-
-console.log(`wrote ${repos.length} repos -> ${OUT}`);
+for (const OUT of OUTS) {
+  await mkdir(dirname(OUT), { recursive: true });
+  await writeFile(OUT, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  console.log(`wrote ${repos.length} repos -> ${OUT}`);
+}
