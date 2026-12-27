@@ -1,6 +1,19 @@
 {
-  "syncedAt": "2026-12-26T08:40:01.138Z",
+  "syncedAt": "2026-12-27T08:50:22.240Z",
   "repos": [
+    {
+      "name": "jepa-x",
+      "description": "JEPA-X: a native JEPA latent-prediction language model with SIGReg, causal decoder, cognitive memory, chat SFT and 4GB-friendly LoRA training",
+      "html_url": "https://github.com/flulwh/jepa-x",
+      "language": "Python",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2026-12-27T03:56:11Z",
+      "created_at": "2026-12-27T03:56:06Z",
+      "fork": false,
+      "archived": false,
+      "topics": []
+    },
     {
       "name": "folio",
       "description": "极简沉浸式电子书阅读器：Electron + React 桌面端 + Kotlin/Compose Android 客户端，局域网同步阅读进度与痕迹",
@@ -8,7 +21,7 @@
       "language": "JavaScript",
       "stargazers_count": 5,
       "forks_count": 1,
-      "pushed_at": "2026-12-25T00:19:59Z",
+      "pushed_at": "2026-12-27T03:53:53Z",
       "created_at": "2026-11-13T05:10:36Z",
       "fork": false,
       "archived": false,
