@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-31T09:27:31.033Z",
+  "syncedAt": "2027-01-01T09:47:36.738Z",
   "repos": [
     {
       "name": "folio",
@@ -8,7 +8,7 @@
       "language": "JavaScript",
       "stargazers_count": 5,
       "forks_count": 1,
-      "pushed_at": "2026-12-27T22:12:23Z",
+      "pushed_at": "2027-01-01T00:04:22Z",
       "created_at": "2026-11-13T05:10:36Z",
       "fork": false,
       "archived": false,
@@ -31,6 +31,32 @@
         "vite",
         "windows"
       ]
+    },
+    {
+      "name": "folio-assets",
+      "description": "Folio 文档截图资源（README 外链用）",
+      "html_url": "https://github.com/flulwh/folio-assets",
+      "language": "",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2026-12-31T23:19:25Z",
+      "created_at": "2026-11-13T05:28:21Z",
+      "fork": false,
+      "archived": false,
+      "topics": []
+    },
+    {
+      "name": "md3-minecraft-launcher",
+      "description": "Minecraft Launcher with Material Design 3 UI - Electron + React + Fastify",
+      "html_url": "https://github.com/flulwh/md3-minecraft-launcher",
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-31T22:27:05Z",
+      "created_at": "2026-08-26T16:39:09Z",
+      "fork": false,
+      "archived": false,
+      "topics": []
     },
     {
       "name": "jepa-x",
@@ -59,19 +85,6 @@
       "topics": []
     },
     {
-      "name": "md3-minecraft-launcher",
-      "description": "Minecraft Launcher with Material Design 3 UI - Electron + React + Fastify",
-      "html_url": "https://github.com/flulwh/md3-minecraft-launcher",
-      "language": "TypeScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-12-24T11:10:27Z",
-      "created_at": "2026-08-26T16:39:09Z",
-      "fork": false,
-      "archived": false,
-      "topics": []
-    },
-    {
       "name": "folio-fonts",
       "description": "Folio font store catalog and font assets",
       "html_url": "https://github.com/flulwh/folio-fonts",
@@ -80,19 +93,6 @@
       "forks_count": 0,
       "pushed_at": "2026-11-14T17:50:46Z",
       "created_at": "2026-11-14T17:39:16Z",
-      "fork": false,
-      "archived": false,
-      "topics": []
-    },
-    {
-      "name": "folio-assets",
-      "description": "Folio 文档截图资源（README 外链用）",
-      "html_url": "https://github.com/flulwh/folio-assets",
-      "language": "",
-      "stargazers_count": 0,
-      "forks_count": 0,
-      "pushed_at": "2026-11-14T16:28:57Z",
-      "created_at": "2026-11-13T05:28:21Z",
       "fork": false,
       "archived": false,
       "topics": []
